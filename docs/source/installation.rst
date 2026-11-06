@@ -63,6 +63,10 @@ from ``conda-forge``:
    conda activate CompactObject
    python -m pip install --no-deps --no-build-isolation -e .
 
+The environment specifies ``python>=3.8``, matching ``requires-python`` in
+``pyproject.toml``. Conda selects a Python version compatible with the other
+dependencies rather than requiring Python 3.11.
+
 The final command installs only the CompactObject source package. The
 ``--no-deps`` and ``--no-build-isolation`` options are intentional because the
 runtime and build dependencies have already been installed by Conda. Using
