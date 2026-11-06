@@ -122,7 +122,7 @@ properties remain accessible.
 
 Flexible piecewise-polytropic and speed-of-sound parameterizations are widely
 used to explore broad EOS spaces. We refer to these as *parameterized EOS
-descriptions*, not metamodels. Here, *nuclear metamodel* is reserved for an
+descriptions*. Here, *nuclear metamodel* is reserved for an
 expansion of the energy per particle around nuclear saturation density in terms
 of empirical isoscalar and isovector parameters [@Margueron2018], which is also
 implemented in CompactObject.
@@ -141,7 +141,7 @@ they expose.
 # Software design and functionality
 
 The `EOSgenerators` module implements piecewise-polytropic and speed-of-sound
-parameterizations, a nuclear empirical-parameter expansion, nonlinear and
+parameterizations, a nuclear metamodel, nonlinear and
 density-dependent RMF models [@Tolos2017; @Malik2022], a user-defined
 density-dependent coupling interface, a strangeon EOS [@Xu2003], and the MIT bag
 model [@Chodos1974]. It also imports CompOSE and LAL-format tables. The
