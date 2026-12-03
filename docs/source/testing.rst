@@ -118,10 +118,31 @@ so a call budget is not a wall-clock timeout.
 
 The documentation workflow executes the default notebook checks with
 ``jupyter nbconvert`` and excludes cells tagged ``long-running``. Regression
-tests exercise both the tutorial and documentation notebook copies, checking
+tests exercise the canonical tutorial notebook, checking
 EOS units, the density grid used by the prior, empty stellar sequences, and
 the absence of TOV calls in the default unit check:
 
 .. code-block:: bash
 
    python -m pytest tests/test_polytrope_notebook.py
+
+Notebook sources and documentation
+----------------------------------
+
+Edit tutorial notebooks in ``Test_Case/`` and the emcee examples in
+``Emcee_Workflow/``. Each notebook has one maintained source file. The
+``.nblink`` files in ``docs/source/`` point to those originals using
+``nbsphinx-link``; do not add notebook copies to the documentation directory.
+The existing tutorial page names are retained.
+
+The documentation build renders the notebooks without executing them. CI
+executes the lightweight example checks separately, so publishing documentation
+does not launch production sampling or timing benchmarks.
+
+Check all notebook links and build the documentation from the repository root:
+
+.. code-block:: bash
+
+   python -m pip install -e ".[docs,notebooks,test]"
+   python -m pytest tests/test_notebook_documentation.py
+   sphinx-build -W docs/source _build

@@ -43,6 +43,7 @@ docs = [
   "decorator",
   "ipynb",
   "nbsphinx",
+  "nbsphinx-link",
   "sphinx",
   "sphinx-rtd-theme",
   "sphinxcontrib-websupport",

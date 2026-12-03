@@ -47,8 +47,13 @@ extensions = ['sphinx.ext.autodoc',
                 'sphinx.ext.mathjax',
                 'sphinx.ext.githubpages',
                 'sphinx.ext.autosummary',
-                'nbsphinx'
+                'nbsphinx',
+                'nbsphinx_link'
 ]
+
+# Render the canonical notebooks; CI executes the lightweight examples separately.
+# Building the docs must not start the production inference cells.
+nbsphinx_execute = 'never'
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']

@@ -15,8 +15,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Verify the DDH tutorial copies match
-        run: cmp Test_Case/test_Bayesian_inference_DDH.ipynb docs/source/test_Bayesian_inference_DDH.ipynb
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -73,10 +71,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake gfortran libgsl-dev pandoc
-      - name: Install package and docs dependencies
+      - name: Install package, docs, and test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[docs,notebooks]"
+          python -m pip install -e ".[docs,notebooks,test]"
+      - name: Check canonical notebook links
+        run: python -m pytest tests/test_notebook_documentation.py
       - name: Sphinx build
         run: |
           sphinx-build -W docs/source _build

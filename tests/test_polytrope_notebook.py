@@ -13,9 +13,9 @@ from TOVsolver.unit import Msun, dyn_cm_2, g_cm_3, km
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.fixture(params=["Test_Case", "docs/source"])
-def notebook(request):
-    path = ROOT / request.param / "test_Inference_polytrope.ipynb"
+@pytest.fixture
+def notebook():
+    path = ROOT / "Test_Case" / "test_Inference_polytrope.ipynb"
     cells = json.loads(path.read_text())["cells"]
     namespace = {}
     for index in [1, 3, 5, 7]:
