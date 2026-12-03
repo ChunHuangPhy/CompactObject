@@ -127,14 +127,11 @@ python -m pip install --no-deps --no-build-isolation -e .
 
 See the [installation
 guide](https://chunhuangphy.github.io/CompactObject/installation.html) for
-notebook, development, and optional FastRMF dependencies.
+notebook and development dependencies.
 
-NumbaMinpack is optional and only needed for the accelerated FastRMF solver.
-Its PyPI release can fail to build with newer CMake versions. If this happens,
-install it from the upstream GitHub source; the [FastRMF installation
-instructions](https://chunhuangphy.github.io/CompactObject/installation.html#optional-fastrmf-installation)
-include the build prerequisites, direct GitHub and clone commands, and an
-import check. Run these commands in the same environment as CompactObject.
+The accelerated FastRMF solver uses SciPy for nonlinear solves and Numba for
+compiled numerical calculations. Both are included in the standard
+installation; no separate solver dependency or native build is needed.
 
 ### Running the Tests
 

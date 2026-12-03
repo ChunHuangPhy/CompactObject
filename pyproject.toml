@@ -36,9 +36,6 @@ notebooks = [
   "jupyter",
   "nbconvert",
 ]
-fast = [
-  "NumbaMinpack",
-]
 docs = [
   "decorator",
   "ipynb",

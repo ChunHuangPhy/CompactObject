@@ -1,6 +1,7 @@
-from NumbaMinpack import lmdif, hybrd, minpack_sig
+"""Numba-accelerated RMF calculations with SciPy nonlinear solvers."""
+
 from TOVsolver.unit import g_cm_3, dyn_cm_2
-from numba import njit, jit, cfunc
+from numba import njit, jit
 from scipy import optimize
 import numpy as np
 import math
@@ -93,24 +94,13 @@ def initial_values(rho, theta):
     return sigma, omega, rho_03, mu_n, mu_e
 
 
-@cfunc(minpack_sig)
-def myfunc(x, fvec, args):
-    """Outputs the the sigma, omega, rho term and chemical potential of electron and neutron at
-    a given initial density,
-    
-    (Faster Version Using Numba)
-    
-    Args:
-        rho (float): given nuclear density.
-        theta (array): parameters of specific a RMF model in Lagrangian; here, we have 10 parameters.
+@njit
+def myfunc(x, args):
+    """Return the five squared RMF residuals for SciPy's LM solver.
 
-    Returns:
-        sigma (float): sigma term in Lagrangian.
-        omega (float): omega term in Lagrangian.
-        rho_03 (float): rho term in Lagrangian.
-        mu_n (float): chemical potential of neutron matter.
-        mu_e (float): chemical potential of electron portion.
-
+    ``x`` contains the three fields and neutron/electron chemical potentials.
+    ``args`` contains the ten RMF parameters followed by the number density.
+    The residual equations match ``RMF_EOS.functie``.
     """
     m_sig = args[0]
     m_w = args[1]
@@ -215,6 +205,7 @@ def myfunc(x, fvec, args):
     for i in range(len(q_list)):
         sum5 = sum5 + q_list[i]
 
+    fvec = np.empty(5, dtype=np.float64)
     fvec[0] = (sigma*(m_sig**2)/g_sigma - sum1 +(kappa*(g_sigma*sigma)**2)/2.\
               + (lambda_0*(g_sigma*sigma)**3)/6.)**2
     fvec[1] = (omega*(m_w**2)/g_omega - sum2 + (zeta*(g_omega*omega)**3)/6.\
@@ -224,8 +215,8 @@ def myfunc(x, fvec, args):
     fvec[3] = (rho - sum4)**2
     fvec[4] = sum5**2
 
-    
-funcptr = myfunc.address # address in memory to myfunc
+    return fvec
+
 
 @njit
 def Energy_density_Pressure(x, rho, theta, return_tag=False):
@@ -410,7 +401,7 @@ def compute_EOS(eps_crust, pres_crust, theta, return_tag=False):
 
         rho = i * dt * rho_0
         args = np.append(theta, rho)
-        xsol, fvec, success, info = lmdif(funcptr, x_init, 5, args)
+        sol = optimize.root(myfunc, x_init, args=(args,), method="lm")
         
         Re  = Energy_density_Pressure(x_init, rho, theta, return_tag)
 
@@ -428,7 +419,7 @@ def compute_EOS(eps_crust, pres_crust, theta, return_tag=False):
             Energy[i-1]   = Re[1]*oneoverfm_MeV / gcm3_to_MeVfm3
             Pressure[i-1] = Re[2]*oneoverfm_MeV / dyncm2_to_MeVfm3
 
-        x_init = xsol
+        x_init = sol.x
     
     if return_tag:
         end = 0

@@ -22,7 +22,7 @@ jobs:
           python -m pip check
       - name: Import package modules
         run: |
-          python -c "import EOSgenerators.download_compose, EOSgenerators.RMF_DDH"
+          python -c "import EOSgenerators.download_compose, EOSgenerators.RMF_DDH, EOSgenerators.fastRMF_EoS"
           python -c "import InferenceWorkflow.BayesianSampler, InferenceWorkflow.DDH_Likelihood"
           python -c "import TOVsolver.main, postprocessing.Cornerplot"
 
@@ -46,6 +46,6 @@ jobs:
       - name: Verify the active environment and imports
         run: |
           python -c "import os, pathlib, sys; assert pathlib.Path(os.environ['CONDA_PREFIX']).resolve() == pathlib.Path(sys.prefix).resolve(); print(sys.executable)"
-          python -c "import EOSgenerators.download_compose, EOSgenerators.RMF_DDH"
+          python -c "import EOSgenerators.download_compose, EOSgenerators.RMF_DDH, EOSgenerators.fastRMF_EoS"
           python -c "import InferenceWorkflow.BayesianSampler, InferenceWorkflow.DDH_Likelihood"
           python -c "import TOVsolver.main, postprocessing.Cornerplot"
