@@ -31,6 +31,9 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+sampling = [
+  "dynesty",
+]
 notebooks = [
   "ipykernel",
   "jupyter",
@@ -47,6 +50,8 @@ docs = [
 ]
 test = [
   "pytest",
+  "pytest-cov",
+  "dynesty",
 ]
 
 [project.urls]
@@ -88,3 +93,9 @@ addopts = [
 filterwarnings = [
   "error::RuntimeWarning",
 ]
+
+[tool.coverage.run]
+source = ["EOSgenerators", "InferenceWorkflow", "TOVsolver", "postprocessing"]
+
+[tool.coverage.report]
+show_missing = true

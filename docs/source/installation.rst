@@ -47,6 +47,16 @@ To run the example notebooks from a source checkout, install the package's
 The dependencies declared in ``pyproject.toml`` are installed automatically.
 There is no separate ``requirements.txt`` dependency list.
 
+The optional Dynesty sampler is available through the ``sampling`` extra:
+
+.. code-block:: bash
+
+   python -m pip install -e ".[notebooks,sampling]"
+
+UltraNest is included in the standard installation. The ``test`` extra also
+installs Dynesty and pytest-cov so the complete sampler and coverage checks can
+run. The supplied Conda environment includes these test dependencies as well.
+
 Conda environment
 -----------------
 

@@ -42,7 +42,7 @@ def pressure_adind(P, epsgrid, presgrid):
             * (eds + P)
             / P
         )
-    if idx == len(presgrid):
+    elif idx == len(presgrid):
         eds = epsgrid[-1] * np.power(P / presgrid[-1], 3.0 / 5.0)
         adind = (
             5.0

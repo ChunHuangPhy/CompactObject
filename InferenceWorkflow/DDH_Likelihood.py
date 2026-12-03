@@ -2,6 +2,7 @@ import numpy as np
 from pathlib import Path
 import EOSgenerators.RMF_DDH as DDH
 import TOVsolver.main as tov
+from TOVsolver.EoS_import import EOS_check
 import EOSgenerators.crust_EOS as crust
 from TOVsolver.unit import g_cm_3, dyn_cm_2, km, Msun, MeV, fm
 from TOVsolver.constant import oneoverfm_MeV,G,c
@@ -95,6 +96,7 @@ class Likelihood():
 
         self.EoS   = None
         self.MR    = None
+        self._invalid_mr_eos = False
         
         if Likelihood.eps_com is None or Likelihood.pres_com is None:
             Likelihood.initialize_crust_data()
@@ -137,22 +139,15 @@ class Likelihood():
         denom_1 = 2 * sigma ** 2
         
         # Compute the second denominator term, which dampens large deviations from the mean
-        denom_2 = 1 + np.exp((np.abs(x - mu) - sigma) / 0.015)
-        
-        # Calculate the Super-Gaussian PDF
-        fx = 1 / (denom_1 * denom_2)
-    
-        log_fx = np.log(fx)
+        log_denom_2 = np.logaddexp(0.0, (np.abs(x - mu) - sigma) / 0.015)
+        log_fx = -np.log(denom_1) - log_denom_2
     
         return np.clip(log_fx, -1e21, np.inf)
 
     def smooth_step(self, quantity, x):
         mu, sigma, key = self.NMP_Base[quantity]
 
-        operator = (mu - x)/sigma
-        value    = (1 + np.exp(operator) )**(-1)
-        
-        return np.log(value)
+        return -np.logaddexp(0.0, (mu - x) / sigma)
 
     
     def compute_NMP(self):
@@ -254,6 +249,15 @@ class Likelihood():
     def compute_MR(self):
         if type(self.MR) == type(None):
             self.compute_eos()
+            try:
+                EOS_check(self.EoS[0], self.EoS[1])
+            except ValueError:
+                # A prior draw can yield an unstable/nonphysical EOS. Reject it
+                # as a model sample instead of aborting the nested sampler.
+                self.MR = np.empty((2, 0))
+                self.M_max = self.R_max = 0.
+                self._invalid_mr_eos = True
+                return -np.inf
             self.MR    = tov.OutputMR("", self.EoS[0], self.EoS[1]).T
             #self.M_max = np.max(self.MR[0])/Msun
             #self.R_max = self.MR[1][np.argwhere(self.MR[0]/Msun == self.M_max)][0][0] / km
@@ -263,6 +267,8 @@ class Likelihood():
             else:
                 self.M_max = 0  
                 self.R_max = 0     
+        if self._invalid_mr_eos:
+            return -np.inf
         log_likelihood_value = self.smooth_step("M", self.M_max)
 
    

@@ -3,3 +3,7 @@ __pycache__/
 downloads/
 output/
 CompactObject_TOV.egg-info/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/

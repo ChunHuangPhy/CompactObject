@@ -35,6 +35,38 @@ def gaussian_log_likelihood(model, observed, uncertainty):
     return float(np.sum(log_density))
 
 
+_REJECTED_LOG_LIKELIHOOD = -1e101
+
+
+def _valid_eos_and_density(energy, pressure, density):
+    energy, pressure = np.asarray(energy), np.asarray(pressure)
+    return (np.isfinite(density) and density != 0
+            and energy.ndim == pressure.ndim == 1
+            and energy.shape == pressure.shape and energy.size >= 2
+            and np.all(np.isfinite(energy)) and np.all(np.isfinite(pressure))
+            and np.all(energy >= 0) and np.all(pressure >= 0)
+            and np.all(np.diff(energy) > 0) and np.all(np.diff(pressure) > 0))
+
+
+def _mass_radius_point(energy, pressure, density):
+    if not _valid_eos_and_density(energy, pressure, density):
+        return None
+    sequence = np.asarray(main.OutputMR("", energy, pressure, [10**density * g_cm_3]))
+    if sequence.ndim != 2 or sequence.shape[0] == 0 or sequence.shape[1] < 2:
+        return None
+    point = sequence[0, :2]
+    return point if np.all(np.isfinite(point)) and np.all(point > 0) else None
+
+
+def _kernel_log_density(kernel, point):
+    if hasattr(kernel, "logpdf"):
+        value = np.asarray(kernel.logpdf(point)).item()
+    else:
+        density = np.asarray(kernel.evaluate(point)).item()
+        value = np.log(density) if density > 0 else -np.inf
+    return max(float(value), _REJECTED_LOG_LIKELIHOOD) if np.isfinite(value) else _REJECTED_LOG_LIKELIHOOD
+
+
 def MRlikihood_kernel(eps_total,pres_total,x,d1):
     """Computing likelihood from a distribution of MR measurement
     
@@ -48,22 +80,11 @@ def MRlikihood_kernel(eps_total,pres_total,x,d1):
         likelihood (float): likelihood feed back for this given paramter set-up.
         
     """
-    kernel = x
-    MR = []
-    if d1 ==0 :
-        likelihood = -1e101
-    else:
-        d1 = 10**(d1)
-        if   all(x<y for x,y in zip(eps_total[:], eps_total[1:])) and all(x<y for x, y in zip(pres_total[:], pres_total[1:])):
-            MR = main.OutputMR("",eps_total,pres_total,[d1*g_cm_3])[0]
-        if len(MR) == False:
-            likelihood = -1e101
-        else:
-            likelihood = np.log(kernel.evaluate((MR[1]/km, MR[0]/Msun)))
-    if likelihood <= -1e101:
-        return -1e101
-    else:
-        return likelihood
+
+    point = _mass_radius_point(eps_total, pres_total, d1)
+    if point is None:
+        return _REJECTED_LOG_LIKELIHOOD
+    return _kernel_log_density(x, [point[1] / km, point[0] / Msun])
     
 def TidalLikihood_kernel(eps_total,pres_total,x,d1):
     """Computing likelihood from a distribution of Gravitational wave measurement
@@ -80,27 +101,27 @@ def TidalLikihood_kernel(eps_total,pres_total,x,d1):
         likelihood (float): likelihood feed back for this given paramter set-up.
         
     """
-    kernelGW,chrip = x
-    MRT = []
-    chrip_mass = chrip.resample(1)
-    if d1 ==0 :
-        likelihood = -1e101
-    else:
-        d1 = 10**(d1)
-        if   all(x<y for x,y in zip(eps_total[:], eps_total[1:])) and all(x<y for x, y in zip(pres_total[:], pres_total[1:])):
-            MRT = main.OutputMRTpoint(d1,eps_total,pres_total).T
-            M1 = TOV_solver.m1_from_mc_m2(chrip_mass, MRT[1][0])
-            Tidal_line = main.OutputMRT('',eps_total,pres_total).T
-        if len(MRT[0]) == False or len(Tidal_line[0]) == False:
-            likelihood = -1e101
-        else:
-            MTspline = interpolate.interp1d(Tidal_line[1]/Msun,Tidal_line[2])
-            point = np.array([[chrip_mass[0][0]], [MRT[1][0] / M1[0][0]],[ MTspline(M1)[0][0]], [MRT[2][0]]])
-            likelihood = np.log(kernelGW.evaluate(point))
-    if likelihood <= -1e101:
-        return -1e101
-    else:
-        return likelihood
+
+    if not _valid_eos_and_density(eps_total, pres_total, d1):
+        return _REJECTED_LOG_LIKELIHOOD
+    kernelGW, chirp = x
+    point = np.asarray(main.OutputMRTpoint(10**d1, eps_total, pres_total))
+    line = np.asarray(main.OutputMRT("", eps_total, pres_total))
+    if (point.ndim != 2 or point.shape[0] == 0 or point.shape[1] < 3
+            or line.ndim != 2 or line.shape[0] < 2 or line.shape[1] < 3
+            or not np.all(np.isfinite(point)) or not np.all(np.isfinite(line))):
+        return _REJECTED_LOG_LIKELIHOOD
+    chirp_mass = float(np.asarray(chirp.resample(1)).item())
+    # Chirp and component masses must both be in solar masses for the inversion.
+    mass2 = point[0, 1] / Msun
+    if chirp_mass <= 0 or mass2 <= 0:
+        return _REJECTED_LOG_LIKELIHOOD
+    mass1 = float(TOV_solver.m1_from_mc_m2(chirp_mass, mass2))
+    masses = line[:, 1] / Msun
+    if not np.isfinite(mass1) or not np.min(masses) <= mass1 <= np.max(masses):
+        return _REJECTED_LOG_LIKELIHOOD
+    tidal1 = float(interpolate.interp1d(masses, line[:, 2])(mass1))
+    return _kernel_log_density(kernelGW, [chirp_mass, mass2 / mass1, tidal1, point[0, 2]])
 
 def MRlikihood_Gaussian(eps_total,pres_total,x,d1):
     """Computing likelihood from a simulation gaussian distribution of MR measurement
@@ -118,29 +139,12 @@ def MRlikihood_Gaussian(eps_total,pres_total,x,d1):
         
     """
 
-    Mvalue, Rvalue, Mwidth,Rwidth = x
-    
-    sigma_x = Rwidth
-    sigma_y = Mwidth
-    MR = []
-    if d1 ==0:
-        likelihood = -1e101
-    else:
-        d1 = 10**(d1)
-        # if all(x<=y for x,y in zip(eps_total[:], eps_total[1:])) and all(x<=y for x, y in zip(pres_total[:], pres_total[1:])):
-        MR = main.OutputMR("",eps_total,pres_total,[d1*g_cm_3])[0]
-        if len(MR) == False:
-            likelihood = -1e101
-        else:
-            
-            fx = 1/(sigma_x*sigma_y*(np.sqrt(2*np.pi))**2)*np.exp(-np.power(MR[1]/km-Rvalue, 2.)/(2*np.power(sigma_x,2.))-np.power(MR[0]/Msun-Mvalue, 2.)/(2*np.power(sigma_y,2.)))
-            likelihood = np.log(fx)
-            
-            
-    if likelihood <= -1e101:
-        return -1e101
-    else:
-        return likelihood
+    Mvalue, Rvalue, Mwidth, Rwidth = x
+    point = _mass_radius_point(eps_total, pres_total, d1)
+    if point is None:
+        return _REJECTED_LOG_LIKELIHOOD
+    return gaussian_log_likelihood([point[0] / Msun, point[1] / km],
+                                   [Mvalue, Rvalue], [Mwidth, Rwidth])
     
 def Masslikihood_Gaussian(eps_total,pres_total,x,d1):
     """Computing likelihood from a simulation gaussian distribution of Mass measurement
@@ -156,28 +160,13 @@ def Masslikihood_Gaussian(eps_total,pres_total,x,d1):
         likelihood (float): likelihood feed back for this given paramter set-up.
         
     """
+
     Mvalue, Mwidth = x
-    
-    sigma_y = Mwidth
-    MR = []
-    if d1 ==0 :
-        likelihood = -1e101
-    else:
-        d1 = 10**(d1)
-        if   all(x<y for x,y in zip(eps_total[:], eps_total[1:])) and all(x<y for x, y in zip(pres_total[:], pres_total[1:])):
-            MR = main.OutputMR("",eps_total,pres_total,[d1*g_cm_3])[0]
-        if len(MR) == False:
-            likelihood = -1e101
-        else:
-            if MR[0]>= Mvalue:
-                likelihood = 0
-            else:    
-                fx = 1/(sigma_y*(np.sqrt(2*np.pi))**2)*np.exp(-np.power(MR[0]/Msun-Mvalue, 2.)/(2*np.power(sigma_y,2.)))
-                likelihood = np.log(fx)
-    if likelihood <= -1e101:
-        return -1e101
-    else:
-        return likelihood
+    point = _mass_radius_point(eps_total, pres_total, d1)
+    if point is None:
+        return _REJECTED_LOG_LIKELIHOOD
+    mass = point[0] / Msun
+    return 0.0 if mass >= Mvalue else gaussian_log_likelihood(mass, Mvalue, Mwidth)
 
 
 def Kliklihood(theta,K_low,K_up):
@@ -451,12 +440,8 @@ def chiEFT_PNM( EoS_PNM, type="Gaussian", contraint_quantity="e", enlargement=0)
         denom_1 = 2 * sigma_enlarged ** 2
         
         # Compute the second denominator term, which dampens large deviations from the mean
-        denom_2 = 1 + np.exp((np.abs(x - mu) - sigma_enlarged) / 0.015)
-        
-        # Calculate the Super-Gaussian PDF
-        fx = 1 / (denom_1 * denom_2)
-    
-        log_fx = np.log(fx)
+        log_denom_2 = np.logaddexp(0.0, (np.abs(x - mu) - sigma_enlarged) / 0.015)
+        log_fx = -np.log(denom_1) - log_denom_2
     
         return np.clip(log_fx, -1e20, np.inf)
 

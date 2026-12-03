@@ -1,4 +1,8 @@
-"""Backward-compatible alias for the misspelled maximum_central_density module."""
+"""Compatibility imports for notebooks using the historical ``maxium`` typo.
+
+The implementation lives only in ``TOVsolver.maximum_central_density``.
+New code should import ``maximum_central_density`` from that module.
+"""
 
 from TOVsolver.maximum_central_density import maximum_central_density
 

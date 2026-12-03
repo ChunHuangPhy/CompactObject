@@ -1,6 +1,7 @@
 """Numba-accelerated RMF calculations with SciPy nonlinear solvers."""
 
 from TOVsolver.unit import g_cm_3, dyn_cm_2
+from EOSgenerators._rmf_solver import solve_fields_alpha as _solve_fields_alpha
 from numba import njit, jit
 from scipy import optimize
 import numpy as np
@@ -403,7 +404,7 @@ def compute_EOS(eps_crust, pres_crust, theta, return_tag=False):
         args = np.append(theta, rho)
         sol = optimize.root(myfunc, x_init, args=(args,), method="lm")
         
-        Re  = Energy_density_Pressure(x_init, rho, theta, return_tag)
+        Re  = Energy_density_Pressure(sol.x, rho, theta, return_tag)
 
         if return_tag:
             # Re = [ rho , energy_density , pressure, mu_n , mu_p , mu_e , mu_mu , proton_fraction ]
@@ -470,7 +471,7 @@ def initial_guess_alpha(rho, theta):
     m_sig, m_w, m_rho, g_sigma, g_omega, g_rho, kappa, lambda_0, zeta, Lambda_w, alpha = theta
         
     sigma = g_sigma*rho/(m_sig**2)
-    rho_03 = -g_rho*rho/(2.*(m_rho**2))
+    rho_03 = g_rho * (alpha - 0.5) * rho / m_rho**2
     omega = rho*((((m_w**2)/g_omega)+\
     (2.*Lambda_w*((g_rho*rho_03)**2)*g_omega))**(-1.))
 
@@ -632,8 +633,7 @@ def get_eos_alpha(theta, single_point = False):
             rho = 0.04 + i*dt
 
             arg    = np.append(theta, rho)
-            sol    = optimize.root(fields_alpha, np.array(x_init).astype(np.float64) ,method='lm', args = arg.astype(np.float64))
-            x_init = sol.x
+            x_init = _solve_fields_alpha(fields_alpha, np.array(x_init).astype(np.float64), arg.astype(np.float64))
             Re     = get_energy_pressure_alpha(x_init.astype(np.float64), rho, theta.astype(np.float64))
 
             Density[i]  = (rho)
@@ -650,7 +650,7 @@ def get_eos_alpha(theta, single_point = False):
         x_init = np.array(initial_guess_alpha(rho, theta))
 
         arg = np.append(theta, rho)
-        sol = optimize.root(fields_alpha, np.array(x_init).astype(np.float64) ,method='lm', tol=1e-15, args = arg.astype(np.float64))
-        Re  = get_energy_pressure_alpha(sol.x.astype(np.float64), rho, theta.astype(np.float64))
+        fields = _solve_fields_alpha(fields_alpha, np.array(x_init).astype(np.float64), arg.astype(np.float64), tol=1e-15)
+        Re  = get_energy_pressure_alpha(fields, rho, theta.astype(np.float64))
 
         return rho, Re[0] * oneoverfm_MeV / gcm3_to_MeVfm3 * g_cm_3 , Re[1] * oneoverfm_MeV / dyncm2_to_MeVfm3 *dyn_cm_2

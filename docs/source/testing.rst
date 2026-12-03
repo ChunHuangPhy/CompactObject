@@ -27,8 +27,8 @@ Run the complete suite from the repository root:
 
    python -m pytest
 
-The ``test`` extra was added in CompactObject 2.1.1. It installs pytest in
-addition to the package's runtime dependencies.
+The ``test`` extra installs pytest, pytest-cov, and Dynesty in addition to the
+package's runtime dependencies.
 
 Conda setup
 -----------
@@ -98,6 +98,90 @@ Continuous integration
 The pytest configuration is stored in ``pyproject.toml``. Runtime warnings are
 treated as failures so numerical domain errors cannot pass unnoticed. GitHub
 Actions runs the complete suite automatically for pushes and pull requests.
+
+Coverage and functional reference checks
+----------------------------------------
+
+Run coverage from the same source checkout as the tests:
+
+.. code-block:: bash
+
+   python -m pip install -e ".[test]"
+   python -m pytest --cov --cov-report=term-missing --cov-report=html --cov-report=xml
+
+Open ``htmlcov/index.html`` for per-line results. CI runs the suite on Python
+3.11 and 3.14 and uploads the HTML and XML reports as versioned artifacts.
+Coverage includes all Python modules under ``EOSgenerators``,
+``InferenceWorkflow``, ``TOVsolver``, and ``postprocessing``. Tests and notebook
+copies are excluded by this source selection.
+
+With that same source selection on Python 3.11, overall line coverage rose
+from 41% at ``d859db2`` to 66% with the additional reference tests.
+This includes modules that have no tests yet. The representative modules
+identified during review improved as follows:
+
+.. list-table:: Local Python 3.11 line coverage
+   :header-rows: 1
+
+   * - Module
+     - Before
+     - After
+   * - ``EOSgenerators/RMF_EOS.py``
+     - 92%
+     - 99%
+   * - ``InferenceWorkflow/BayesianSampler.py``
+     - 15%
+     - 100%
+   * - ``InferenceWorkflow/DDH_Likelihood.py``
+     - 29%
+     - 97%
+   * - ``InferenceWorkflow/Likelihood.py``
+     - 28%
+     - 58%
+   * - ``InferenceWorkflow/pQCD.py``
+     - 44%
+     - 100%
+   * - ``TOVsolver/EoS_import.py``
+     - 45%
+     - 100%
+   * - ``TOVsolver/maximum_central_density.py``
+     - 3%
+     - 97%
+   * - ``TOVsolver/solver_code.py``
+     - 10%
+     - 93%
+
+The tests include:
+
+* The analytic Schwarzschild uniform-density solution and an independently
+  integrated polytropic TOV solution, checking mass, radius, and unit conversions.
+* Boundary and interior maximum-mass searches against known mass curves, and a
+  comparison against a real integrated stellar sequence.
+* RMF thermodynamic identities in beta equilibrium and fixed-composition matter;
+  MIT-bag and strangeon surface and pressure relations, and monotone pressure
+  integration for the speed-of-sound EOS.
+* Analytic Gaussian and kernel likelihoods, consistent tidal mass units, invalid
+  EOS rejection, and finite likelihood tails for empty or poor-fitting samples.
+* DDH nuclear derivatives against analytic symmetric and pure-neutron energy
+  curves, plus calculations with a real DDH parameter set.
+* pQCD derivative and zero-temperature thermodynamic identities, evaluated with
+  both compiled and Python functions, and deterministic causal-constraint weights.
+* Real UltraNest sampling and resume, and Dynesty sampling in serial and with a
+  pool, for a known one-parameter Gaussian posterior. These use small fixed
+  budgets; production analyses require their own convergence checks.
+
+The regression checks identified and corrected RMF rows evaluated at the
+previous density, a redundant symmetric-matter field in the nonlinear solve,
+nonmonotone speed-of-sound pressure quadrature, maximum-mass boundary and
+radius mismatches, missing pQCD scale arguments, mixed tidal mass units, and
+unstable log-likelihood tails. These fixes change the affected numerical
+outputs. Nonphysical DDH prior draws are rejected without aborting sampling.
+
+Python line tracing leaves many Numba-compiled statements unmarked even when
+compiled functions run. FastRMF is checked through EOS comparisons and
+thermodynamic tests. Remaining coverage gaps include the legacy K/J/L estimators,
+some EOS families, and plotting utilities. The comparisons above validate the
+listed cases; they are not an exhaustive validation of every model and prior.
 
 Polytrope tutorial checks
 -------------------------

@@ -2,7 +2,7 @@ import numpy as np
 import math
 from scipy import optimize
 from TOVsolver.unit import g_cm_3, dyn_cm_2, e0
-from scipy.integrate import cumulative_simpson
+from scipy.integrate import cumulative_trapezoid
 
 
 #####################  SPEED-OF-SOUND-EOS  BEGIN  ##############################
@@ -97,12 +97,11 @@ class compute_EOS:
         Returns:
             array: The core pressure.
         """
-        core_p = cumulative_simpson(self.cs2(core_e, a), x=core_e, initial=self.y_last)
+        # Nonnegative cs^2 requires nondecreasing pressure. Simpson weights on
+        # an irregular grid can violate this near a clipped zero-sound-speed
+        # interval; trapezoidal weights preserve the sign of the integrand.
+        core_p = self.y_last + cumulative_trapezoid(self.cs2(core_e, a), x=core_e, initial=0.)
         return core_p
-        # fix check dpde < 0 issue
-        # dif_p = np.diff(core_p, prepend=self.y_last)
-        # dif_p = np.maximum(dif_p, 0)
-        # return np.cumsum(dif_p)
 
 
 #####################  SPEED-OF-SOUND-EOS  END  ###########################  ###

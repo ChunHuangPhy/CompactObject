@@ -95,8 +95,9 @@ def number_density(mu, X): #fm-3
 	return (dp_das(a_s, X)*das_dmu(mu, X)*pFD(mu) + p_as*dpFD(mu))*GeV3_to_fm3
 
 @njit
-def edens(mu): #GeV/fm3
-	return -pressure(mu)+mu*number_density(mu)
+def edens(mu, X=1.0): #GeV/fm3
+	"""Energy density from the zero-temperature identity e = mu*n - P."""
+	return -pressure(mu, X)+mu*number_density(mu, X)
 
 @njit
 def speed2(mu, X):
@@ -106,7 +107,7 @@ def speed2(mu, X):
 	dn_dmu1 = pFD(mu)*(d2p_das2(a_s, X)*(das_dmu(mu, X))**2 + dp_das(a_s, X)*d2as_dmu2(mu, X))
 	dn_dmu2 = 2.*dp_das(a_s, X)*das_dmu(mu, X)*dpFD(mu) + p_as * d2pFD(mu)
 
-	return number_density(mu)/(mu*GeV3_to_fm3*(dn_dmu1+dn_dmu2))
+	return number_density(mu, X)/(mu*GeV3_to_fm3*(dn_dmu1+dn_dmu2))
 
 @njit
 def constraints(X, e0, p0, n0, muQCD = 2.6, cs2=1): 

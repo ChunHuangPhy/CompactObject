@@ -7,6 +7,7 @@ dependencies:
   - setuptools>=61
   - wheel
   - corner
+  - dynesty
   - h5py
   - ipykernel
   - jupyter
@@ -16,6 +17,7 @@ dependencies:
   - numpy
   - pandas
   - pytest
+  - pytest-cov
   - requests
   - scipy
   - sympy

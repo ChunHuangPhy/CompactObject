@@ -1,6 +1,5 @@
 import csv
 import numpy as np
-import sys
 from TOVsolver.unit import g_cm_3, dyn_cm_2
 from TOVsolver.constant import c, G
 
@@ -28,7 +27,7 @@ def EOS_import(file_name="", density=0, pressure=0):
     density, pressure = file_read(input_file)
 
 
-    density_checked, pressure_checked = EOS_check(density, pressure)
+    density, pressure = EOS_check(density, pressure)
 
     # tzzhou: migrating to new units
     density *= c**2 / G * g_cm_3
@@ -68,32 +67,21 @@ def file_read(input_file):
 
 
 def EOS_check(density, pressure):
-    """file_read
+    """Return finite 1D EOS arrays with increasing density and stable pressure.
 
-    Checks that the derivative (drho/dp) is positive.
-
-    Args:
-        density (array): numpy 1Darray. Density array to be checked.
-        pressure (array): numpy 1Darray. Pressure array to be checked.
-
-    Returns:
-        array: two arrays, one corresponding to density and one corresponding to pressure or ends the function and prints
-        invalid equation of state.
+    Repeated pressure values are allowed for first-order phase transitions.
+    Invalid tables raise ``ValueError`` before interpolation or division.
     """
-
-    dp = np.diff(pressure)  # dy
-    drho = np.diff(density)  # dx
-
-    # for value in drho:
-    #     if value == 0:
-    #         print("This is not a valid equation of state, 0")
-    #         sys.exit()
-
-    dpdrho = dp / drho  # dydx
-
-    # for value in dpdrho:
-    #     if value < -1e-3:
-    #         print(f"dpdrho = {value} is not a valid equation of state")
-    #         sys.exit()
-
+    density = np.asarray(density, dtype=float)
+    pressure = np.asarray(pressure, dtype=float)
+    if density.ndim != 1 or pressure.ndim != 1 or density.shape != pressure.shape:
+        raise ValueError("Density and pressure must be matching one-dimensional arrays")
+    if density.size < 2 or not np.all(np.isfinite(density)) or not np.all(np.isfinite(pressure)):
+        raise ValueError("EOS tables must contain at least two finite points")
+    if np.any(density < 0) or np.any(pressure < 0):
+        raise ValueError("Density and pressure must be nonnegative")
+    if np.any(np.diff(density) <= 0):
+        raise ValueError("Energy density must be strictly increasing")
+    if np.any(np.diff(pressure) < 0):
+        raise ValueError("Pressure must be nondecreasing")
     return density, pressure
