@@ -176,6 +176,9 @@ nonmonotone speed-of-sound pressure quadrature, maximum-mass boundary and
 radius mismatches, missing pQCD scale arguments, mixed tidal mass units, and
 unstable log-likelihood tails. These fixes change the affected numerical
 outputs. Nonphysical DDH prior draws are rejected without aborting sampling.
+The primary TOV integrator also uses centimeters internally to avoid early
+termination caused by extreme natural-unit scales on newer SciPy builds; its
+public inputs and outputs keep the same unit convention.
 
 Python line tracing leaves many Numba-compiled statements unmarked even when
 compiled functions run. FastRMF is checked through EOS comparisons and

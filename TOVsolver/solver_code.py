@@ -159,8 +159,9 @@ def solveTOV_tidal(center_rho, energy_density, pressure, max_radius=30e5*unit.cm
         pressure (array): Pressure array of neutron star EoS, also in nautral unit with MeV/fm^{-3}, still please check the Test_EOS.csv, the conversion is (value in dyn/cm3)*G/c**4.
 
     Returns:
-        tuple[float, float, float]: (mass_Msun, radius_km, tidal_deformability)
-            Tidal deformability is dimensionless.
+        tuple[float, float, float]: Mass and radius in the package's natural
+            units, followed by dimensionless tidal deformability. Divide mass
+            by ``unit.Msun`` and radius by ``unit.km`` for customary units.
     """
     # Unit conversions
     c = 3e10
@@ -270,17 +271,19 @@ def solveTOV(center_rho, Pmin, eos, inveos, max_radius=30e5*unit.cm):
     especially near the surface where pressure gradients become steep.
     
     Args:
-        center_rho (float): The central energy density of the neutron star in unit.g_cm_3
-        Pmin (float): Minimum pressure threshold that defines the star's surface, in unit.G / unit.c**4
-        eos (function): Function mapping energy density to pressure (ρ → P)
-                        Takes energy density in unit.G / unit.c**2, returns pressure in unit.G / unit.c**4
-        inveos (function): Inverse equation of state, function mapping pressure to energy density (P → ρ)
+        center_rho (float): Central geometric energy density, in inverse squared
+                            natural length units (energy density times G/c^2).
+        Pmin (float): Surface geometric pressure, in inverse squared natural
+                       length units (pressure times G/c^4).
+        eos (function): Maps geometric energy density to geometric pressure,
+                        using the same input units as center_rho and Pmin.
+        inveos (function): Inverse EOS in those same geometric units.
         max_radius (float, optional): Safety parameter to prevent runaway integration in case
                                      the star's surface is not properly detected. Defaults to 30e5*unit.cm
     
     Returns:
-        tuple[float, float]: (mass_Msun, radius_km)
-            Mass is in solar masses; radius is in kilometers.
+        tuple[float, float]: Mass and radius in the package's natural units.
+            Divide by ``unit.Msun`` and ``unit.km`` for solar masses and km.
     
     Notes:
         - Integration begins at a small non-zero radius (r = 1e-18 * unit.cm) to avoid
@@ -291,13 +294,23 @@ def solveTOV(center_rho, Pmin, eos, inveos, max_radius=30e5*unit.cm):
         - Multiple stopping conditions ensure robustness against EoS-related numerical issues
     """
     
+    # Integrate with cm as the internal length unit. Natural units put stellar
+    # radii near 1e19 and geometric pressures near 1e-40, which makes DOPRI5's
+    # automatic step selection fail on some SciPy/platform builds.
+    # Geometric density and pressure scale as L^-2; geometric mass scales as L.
+    length_scale = unit.cm
+    pcent = eos(center_rho) * length_scale**2
+    center_rho = center_rho * length_scale**2
+    Pmin = Pmin * length_scale**2
+    max_radius = max_radius / length_scale
+
+    def scaled_inverse_eos(pressure):
+        return inveos(pressure / length_scale**2) * length_scale**2
+
     # Initialize at a small radius to avoid singularity at r=0
     # Small enough for valid Taylor expansion but large enough to avoid floating-point issues
-    r = 1e-18 * unit.cm  # Defined small length scale for computation
-    dr = 10.0 * unit.cm  # Initial step size
-
-    # Central pressure from equation of state
-    pcent = eos(center_rho)
+    r = 1e-18  # cm
+    dr = 10.0  # cm
     
     # Calculate initial pressure using Taylor expansion around r=0
     # This approximation is derived from the TOV equation as r→0, avoiding the 0/0 indeterminate form
@@ -317,7 +330,7 @@ def solveTOV(center_rho, Pmin, eos, inveos, max_radius=30e5*unit.cm):
     sy = ode(TOV, None).set_integrator("dopri5", atol=1e-8, rtol=1e-8)
     
     # Set initial values and pass the inverse EoS function to the integrator
-    sy.set_initial_value(stateTOV, r).set_f_params(inveos)
+    sy.set_initial_value(stateTOV, r).set_f_params(scaled_inverse_eos)
     
     # Variables to track integration progress and ensure stability
     prev_mass = m0
@@ -348,18 +361,18 @@ def solveTOV(center_rho, Pmin, eos, inveos, max_radius=30e5*unit.cm):
         prev_mass = stateTOV[1]
         
         # 6. Adaptive step size with safety factor and restrictions
-        dpdr, dmdr = TOV(sy.t + dr, stateTOV, inveos)
+        dpdr, dmdr = TOV(sy.t + dr, stateTOV, scaled_inverse_eos)
         delta= 0.23 ## optimal delta https://articles.adsabs.harvard.edu/pdf/1971ApJ...170..299B
         dr = delta / ((1.0 / stateTOV[1]) * dmdr - (1.0 / stateTOV[0]) * dpdr)         
         
         # 8. Reduce step size near surface where gradients are steep
         if stateTOV[0] < Pmin * 10:
-            dr = min(dr, 50.0 * unit.cm)
+            dr = min(dr, 50.0)
     
     # Clean up results - if we broke early for some reason
     if not sy.successful() or stateTOV[0] <= 0:
         # Return the last valid values
-        return prev_mass * unit.c**2 / unit.G, sy.t
+        return prev_mass * length_scale * unit.c**2 / unit.G, sy.t * length_scale
     
     # at the end of this function, we rescale the quantities back
-    return stateTOV[1] * unit.c**2 / unit.G, sy.t
+    return stateTOV[1] * length_scale * unit.c**2 / unit.G, sy.t * length_scale
