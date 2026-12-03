@@ -1,0 +1,505 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bayesian inference demonstrator for MIT bag EOS &mdash; CompactObject 2.1.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/nbsphinx-code-cells.css?v=2aa19091" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=841abef3"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script crossorigin="anonymous" integrity="sha256-Ae2Vz/4ePdIu6ZyI/5ZGsYnb+m0JlOmKPjt6XZ9JJkA=" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+      <script>window.MathJax = {"tex": {"inlineMath": [["$", "$"], ["\\(", "\\)"]], "processEscapes": true}, "options": {"ignoreHtmlClass": "tex2jax_ignore|mathjax_ignore|document", "processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Bayesian inference analysis notebook for Speed of Sound EOS" href="test_Bayesian_inference_SpeedOfSound_EOS.html" />
+    <link rel="prev" title="Bayesian inference analysis notebook for strangeon matter EOS" href="test_Bayesian_inference_Strangeon_EOS.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            CompactObject
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">User Guide</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="starthere.html">Start Here!</a></li>
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="publications.html">Publications</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cluster.html">Computation Guide</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="releasing.html">Releasing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Contributor.html">Call for Contributions</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Tutorials</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="test_EOSgenerators.html">Equation of State Generators illustration notebook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_TOVsolver.html">TOV solver sampled notebook</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Inference.html">Bayesian inference test case (Updated 17 May 2025)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Inference.html#Benchmark-the-likelihood_transform">Benchmark the <code class="docutils literal notranslate"><span class="pre">likelihood_transform</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Inference.html#Set-up-sampler">Set up sampler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Inference.html#Dynasty">Dynasty</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Inference.html#UltranestSampler">UltranestSampler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Bayesian_inference_DDH.html">DDH model EOS inference pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Bayesian_inference_Strangeon_EOS.html">Bayesian inference analysis notebook for strangeon matter EOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Bayesian_inference_Strangeon_EOS.html#Set-up-prior">Set up prior</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Bayesian_inference_Strangeon_EOS.html#Set-up-likehood">Set up likehood</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Bayesian_inference_Strangeon_EOS.html#Set-up-sampler">Set up sampler</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Bayesian inference demonstrator for MIT bag EOS</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#(a)-Import-packages">(a) Import packages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#(b)-Set-up-priors">(b) Set up priors</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="#Set-up-likehood">Set up likehood</a></li>
+<li class="toctree-l1"><a class="reference internal" href="#Set-up-sampler">Set up sampler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Bayesian_inference_SpeedOfSound_EOS.html">Bayesian inference analysis notebook for Speed of Sound EOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Bayesian_inference_SpeedOfSound_EOS.html#Set-up-prior">Set up prior</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Bayesian_inference_SpeedOfSound_EOS.html#Set-up-likehood">Set up likehood</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Bayesian_inference_SpeedOfSound_EOS.html#Set-up-sampler">Set up sampler</a></li>
+<li class="toctree-l1"><a class="reference internal" href="test_Inference_polytrope.html">Bayesian inference with a piecewise-polytropic EOS</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DownloadCompose.html">Usage of download_compose Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="UnitConventionForDeveloper.html">Unit Convention for Developer</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">MCMC inference workflow</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="EMCEE_RMF.html">RMF EOS emcee workflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="EMCEE_strangeon.html">Strangeon EOS emcee workflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="EMCEE_MIT_bag.html">MIT bag EOS emcee workflow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="EMCEE_polytrope.html">Polytrope EOS emcee workflow</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">EOS generators module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="EOS.html">EOS solver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="crust_EOS.html">Crust Equation of state interpolation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="RMF_EOS.html">RMF EOS solver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="RMF_DDH.html">DDH RMF EOS solver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Strangeon_EOS.html">Strangeon EOS solver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="MITbag_EOS.html">MIT bag EOS solver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Polytrope_EOS.html">polytrope EOS solver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="SpeedofSound_EOS.html">Speed of Sound EOS solver</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Compose_eos.html">Omplement CompOSE dataset</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fastRMF_EoS.html">RMF EOS solver (numba speed up version)</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">TOV solver module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="EoS_import.html">Import Equation of State</a></li>
+<li class="toctree-l1"><a class="reference internal" href="main.html">Main functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="TOV_solver.html">Solve TOV Equation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="speed_of_sound.html">Calculate Speed of Sound</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Bayesian Inference module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="BayesianSampler.html">Bayesian Inference smapler setup module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="prior.html">Prior Definition Module</a></li>
+<li class="toctree-l1"><a class="reference internal" href="Likelihood.html">Likelihood function definition module</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Postprocessing module</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="Cornerplot.html">Postprocessing module: Cornerplot</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">CompactObject</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Bayesian inference demonstrator for MIT bag EOS</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/test_Bayesian_inference_MITbag_EOS.nblink.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="Bayesian-inference-demonstrator-for-MIT-bag-EOS">
+<h1>Bayesian inference demonstrator for MIT bag EOS<a class="headerlink" href="#Bayesian-inference-demonstrator-for-MIT-bag-EOS" title="Link to this heading"></a></h1>
+<p>The MIT bag model, which has commonly been applied to strange quark stars, relates pressure to energy density with the simple equation of state <span class="math notranslate nohighlight">\(p=\frac{\epsilon}{3}-\frac{4B}{3}\)</span>. There is only one parameter, the “bag constant” <span class="math notranslate nohighlight">\(B\)</span>. This represents the vacuum energy density, which creates a “bag” in which quarks are confined. See <a class="reference external" href="https://doi.org/10.1103/PhysRevD.9.3471">Chodos et al. (1974)</a>.</p>
+<p>In this notebook, we use our Bayesian inference code to constrain the value of <span class="math notranslate nohighlight">\(B\)</span> using observations.</p>
+<section id="(a)-Import-packages">
+<h2>(a) Import packages<a class="headerlink" href="#(a)-Import-packages" title="Link to this heading"></a></h2>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[1]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">InferenceWorkflow.BayesianSampler</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sampler</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">InferenceWorkflow.Likelihood</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">likelihood</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">InferenceWorkflow.prior</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">prior</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">EOSgenerators.MITbag_EOS</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">MITbag</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">TOVsolver.unit</span><span class="w"> </span><span class="kn">import</span> <span class="n">MeV</span><span class="p">,</span> <span class="n">fm</span><span class="p">,</span> <span class="n">g_cm_3</span><span class="p">,</span> <span class="n">dyn_cm_2</span><span class="p">,</span> <span class="n">km</span><span class="p">,</span> <span class="n">Msun</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">TOVsolver.main</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">main</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="(b)-Set-up-priors">
+<h2>(b) Set up priors<a class="headerlink" href="#(b)-Set-up-priors" title="Link to this heading"></a></h2>
+<p>Next, we need to set up the priors. We first use a parameters array to specify the variable name. This process should be consistent with what you need to call them.</p>
+<p>Define a prior transform function to define prior. Cube is a set of random numbers from 0 to 1. This prior setting is the standard set-up of UltraNest package, since we are using UltraNest to do nest-sampling.</p>
+<p>We provided two options call from prior:”normal_Prior” and “flat_prior”.</p>
+<p>We note that since we are doing Equation of state inference from mass-radius data of neutron star measurement. The central density of the star should be also sampled. Otherwise, this will be a partially-defined prior that did not span all of the parameter space, and proved to be different from full-scope inference.</p>
+<p>This request will randomly generate a density from a EoS range, however, this process is not that trivial, since we need to determine the upper limit of the central density of the compact star — different equations of state will predict different upper bounds, so here we need to use the prior-setting EoS parameters computing the mass-radius curve for this equation of state, then find out the last stable point of this equation of state (first mass points that give the direvative to be
+negative). We can find that index with the len() function, then reset this max_d to be upper limit of this density range.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[2]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">parameters</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'B'</span><span class="p">,</span><span class="s1">'d1'</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">prior_transform</span><span class="p">(</span><span class="n">cube</span><span class="p">):</span>
+    <span class="n">params</span> <span class="o">=</span> <span class="n">cube</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+    <span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">prior</span><span class="o">.</span><span class="n">flat_prior</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span><span class="mi">100</span><span class="p">,</span><span class="n">cube</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+    <span class="n">B</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="n">epsilon</span><span class="p">,</span><span class="n">p</span> <span class="o">=</span> <span class="n">MITbag</span><span class="o">.</span><span class="n">MITbag_compute_EOS</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>
+
+    <span class="n">RFSU2R</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">MFSU2R</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">density</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="mf">14.3</span><span class="p">,</span> <span class="mf">15.6</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">x</span><span class="o">&lt;</span><span class="n">y</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span><span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">epsilon</span><span class="p">[:],</span> <span class="n">epsilon</span><span class="p">[</span><span class="mi">1</span><span class="p">:]))</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">x</span><span class="o">&lt;</span><span class="n">y</span> <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">p</span><span class="p">[:],</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">:])):</span>
+        <span class="n">MR</span> <span class="o">=</span> <span class="n">main</span><span class="o">.</span><span class="n">OutputMR</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span><span class="n">epsilon</span><span class="p">,</span><span class="n">p</span><span class="p">)</span><span class="o">.</span><span class="n">T</span>
+
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">MR</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">MR</span><span class="p">)</span> <span class="o">==</span> <span class="kc">False</span><span class="p">:</span>
+        <span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="c1">#this line for showing how to add one more observation</span>
+    <span class="k">else</span><span class="p">:</span>
+
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">MR</span><span class="p">[</span><span class="mi">1</span><span class="p">])):</span>
+            <span class="n">RFSU2R</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">MR</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="n">i</span><span class="p">])</span>
+            <span class="n">MFSU2R</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">MR</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">])</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">20</span> <span class="ow">and</span> <span class="n">MR</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="p">]</span> <span class="o">-</span> <span class="n">MR</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">i</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">break</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">MFSU2R</span><span class="p">)</span><span class="o">==</span><span class="kc">False</span><span class="p">:</span>
+        <span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="c1">#params[3] = 0</span>
+        <span class="c1">#this line for showing how to add one more observation</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">max_index</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">MFSU2R</span><span class="p">)</span>
+        <span class="n">max_d</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">density</span><span class="p">[</span><span class="n">max_index</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+        <span class="n">params</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mf">14.3</span> <span class="o">+</span> <span class="p">(</span><span class="n">max_d</span> <span class="o">-</span> <span class="mf">14.3</span><span class="p">)</span> <span class="o">*</span> <span class="n">cube</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="c1">#params[3] = 14.3 + (max_d - 14.3) * cube[3]</span>
+        <span class="c1">#this line for showing how to add one more observation</span>
+    <span class="k">return</span> <span class="n">params</span>
+</pre></div>
+</div>
+</div>
+<p>In the upper part, we define a flat (uniform) prior for the parameters in the strangeon matter equation of state, due to the lack of constraints from terrestrial experiments.</p>
+<p>Note that the above code is an example of Bayesian analysis for a given mass and radius observation measurement. For example, if you use the NICER data for the measurements of J0030, then you should define another parameter, except the strangeon EOS parameters, e.g. “d1” for the centre density of this measurement, in the meantime add “params[2]” to this code.</p>
+<p>If you further consider the adjoint analysis with J0030+J0740, then you should define the other two parameters, e.g. “d1” and “d2” for the centre density of these two measurements, in the meantime add “params[3]” to the above code.</p>
+</section>
+</section>
+<section id="Set-up-likehood">
+<h1>Set up likehood<a class="headerlink" href="#Set-up-likehood" title="Link to this heading"></a></h1>
+<p>We need to set up a likelihood, Using standard definition way of UltraNest, that is below.</p>
+<p>Here the likelihood is generated from a simulated mass radius measurement, which is 𝑀=1.4𝑀⊙ and 𝑅=13 km, With a 5% Mass radius measurement uncertainty,</p>
+<p>so here</p>
+<div class="highlight-none notranslate"><div class="highlight"><pre><span></span>likelihood.MRlikihood_Gaussian
+</pre></div>
+</div>
+<p>function will be use for our likelihood, please check <a class="reference external" href="https://github.com/ChunHuangPhy/CompactOject/blob/main/InferenceWorkflow/Likelihood.py">likelihood.MRlikihood_Gaussian</a> to see the original code, and more choice of likelihood. eg:</p>
+<p>1.If we have some real mass-radius measurements, say PSR J0030 or PSR J0740, come from NICER, a KDE kernel could be trained to feed into</p>
+<p>likelihood.MRlikihood_kernel(eps_total,pres_total,x,d1)</p>
+<p>set the KDE kernel as a input for this function</p>
+<p>2.If we gain measurement from radio-timing, say only measure the neutron star mass, then</p>
+<p>likelihood.Masslikihood_Gaussian(eps_total,pres_total,x,d1)</p>
+<p>Which will give the likelihood from single mass measurement, x is the parameters of that measurement, you should specify where this measurement mass is located and what is the sigma width of this mass measurement.</p>
+<p>3.If we have nuclear measurements, and want to constrain this RMF model by nuclear properties like K(The Incompressibility of nuclear matter),J ( the symmetry energy at saturation density) and L( the slope of symmetry energy at saturation density). You can choose:</p>
+<p>likelihood.Kliklihood(theta,K_low,K_up) likelihood.Jliklihood(theta,K_low,K_up) likelihood.Lliklihood(theta,K_low,K_up)</p>
+<p>We are defaulting a hard-cut flat constrain, so if you don’t like this default hard cut, also could define the likelihood by youself with similiar style.</p>
+<p>4.If we have a Tidal measurements from Gravitational wave detector, we can use it to do constraint:</p>
+<p>likelihood.TidalLikihood_kernel(eps_total,pres_total,x,d1)</p>
+<p>Where x is sampled distribution from real measurements, the standard is</p>
+<p>kernel, chrip = x,</p>
+<p>where the kernel is a whole set sampling from GW event, that is [chrip mass, M2/M1, tidal of M1, tidal of M2] four quantities. Chrip is the single smapling that comes only the chrip mass sampling.</p>
+<div class="nbinput nblast docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[3]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">scipy.stats</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">stats</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">likelihood_transform</span><span class="p">(</span><span class="n">theta</span><span class="p">):</span>
+    <span class="c1"># This is a demonstration code for only introduce one constraint from one mass-radius observation.</span>
+    <span class="c1"># Could be very easy to implement more constraint from nuclear quantity, since that do not need to</span>
+    <span class="c1"># sample more central density of real neutron star. If user want to expand to two mass radius measurement</span>
+    <span class="c1"># the code could be:</span>
+
+    <span class="n">B</span><span class="p">,</span> <span class="n">d1</span> <span class="o">=</span> <span class="n">theta</span>
+
+    <span class="c1">####################################################################################################################</span>
+    <span class="c1">############ This is the block to compute out all the EoS you need based on your parameters#########################</span>
+
+    <span class="n">epsilon</span><span class="p">,</span><span class="n">p</span> <span class="o">=</span> <span class="n">MITbag</span><span class="o">.</span><span class="n">MITbag_compute_EOS</span><span class="p">(</span><span class="n">B</span><span class="p">)</span>
+
+    <span class="c1">####################################################################################################################</span>
+
+    <span class="n">probMRgaussian</span> <span class="o">=</span> <span class="n">likelihood</span><span class="o">.</span><span class="n">MRlikihood_Gaussian</span><span class="p">(</span><span class="n">epsilon</span><span class="p">,</span><span class="n">p</span><span class="p">,(</span><span class="mf">1.4</span><span class="p">,</span><span class="mi">13</span><span class="p">,</span><span class="mf">0.07</span><span class="p">,</span><span class="mf">0.65</span><span class="p">),</span><span class="n">d1</span><span class="p">)</span>
+
+    <span class="n">prob</span> <span class="o">=</span> <span class="n">probMRgaussian</span>
+
+    <span class="k">return</span> <span class="n">prob</span>
+</pre></div>
+</div>
+</div>
+</section>
+<section id="Set-up-sampler">
+<h1>Set up sampler<a class="headerlink" href="#Set-up-sampler" title="Link to this heading"></a></h1>
+<p>Here next, we define sampler, there is two different sampler we provided for.</p>
+<p>Considering where you need resume file:</p>
+<p>sampler.UltranestSampler and sampler.UltranestSamplerResume</p>
+<p>Here since it is our first run, so we only use first one. Some of the sampler parameters is requested, first is step number, our choice for UltraNest sampler is slicesampler, which could easily be sliced up your total computation load, and parallelize, speed up sampling. So step as suggested by documentation of UltraNest, we use 2*len(parameters).</p>
+<p>live_point we set 2000, it will influence the sampling precision, We suggest for 7 dimension space, maybe 5000 is a better choice, however, since my computer only have limited resources, we set 2000.</p>
+<p>max_calls set 10000, it is how many iteration after it will stop, we suggest to set this number significantly higher, otherwise maybe will broken before the inference converging to a definite value. That result will be un-phyiscal.</p>
+<div class="nbinput docutils container">
+<div class="prompt highlight-none notranslate"><div class="highlight"><pre><span></span>[4]:
+</pre></div>
+</div>
+<div class="input_area highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">step</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">parameters</span><span class="p">)</span>
+<span class="n">live_point</span> <span class="o">=</span> <span class="mi">400</span>
+
+<span class="n">max_calls</span> <span class="o">=</span> <span class="mi">60000</span>
+<span class="n">samples</span> <span class="o">=</span> <span class="n">sampler</span><span class="o">.</span><span class="n">UltranestSampler</span><span class="p">(</span><span class="n">parameters</span><span class="p">,</span><span class="n">likelihood_transform</span><span class="p">,</span><span class="n">prior_transform</span><span class="p">,</span><span class="n">step</span><span class="p">,</span><span class="n">live_point</span><span class="p">,</span><span class="n">max_calls</span><span class="p">)</span>
+<br/></pre></div>
+</div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+Creating directory for new run output/run2
+[ultranest] Sampling 400 live points from prior ...
+</pre></div></div>
+</div>
+<div class="nboutput docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area stderr docutils container">
+<div class="highlight"><pre>
+capi_return is NULL
+Call-back cb_fcn_in___user__routines failed.
+</pre></div></div>
+</div>
+<div class="nboutput nblast docutils container">
+<div class="prompt empty docutils container">
+</div>
+<div class="output_area docutils container">
+<div class="highlight"><pre>
+<span class="ansi-red-fg">---------------------------------------------------------------------------</span>
+<span class="ansi-red-fg">KeyboardInterrupt</span>                         Traceback (most recent call last)
+Cell <span class="ansi-green-fg">In[4], line 5</span>
+<span class="ansi-green-intense-fg ansi-bold">      2</span> live_point <span style="color: rgb(98,98,98)">=</span> <span style="color: rgb(98,98,98)">400</span>
+<span class="ansi-green-intense-fg ansi-bold">      4</span> max_calls <span style="color: rgb(98,98,98)">=</span> <span style="color: rgb(98,98,98)">60000</span>
+<span class="ansi-green-fg">----&gt; 5</span> samples <span style="color: rgb(98,98,98)">=</span> sampler<span style="color: rgb(98,98,98)">.</span>UltranestSampler(parameters,likelihood_transform,prior_transform,step,live_point,max_calls)
+
+File <span class="ansi-green-fg">~/Desktop/HackWeek/CompactOject/InferenceWorkflow/BayesianSampler.py:32</span>, in <span class="ansi-cyan-fg">UltranestSampler</span><span class="ansi-blue-fg">(parameters, likelihood, prior, step, live_points, max_calls)</span>
+<span class="ansi-green-intense-fg ansi-bold">     24</span> sampler <span style="color: rgb(98,98,98)">=</span> ultranest<span style="color: rgb(98,98,98)">.</span>ReactiveNestedSampler(parameters, likelihood, prior,log_dir<span style="color: rgb(98,98,98)">=</span><span style="color: rgb(175,0,0)">&#39;</span><span style="color: rgb(175,0,0)">output</span><span style="color: rgb(175,0,0)">&#39;</span>)
+<span class="ansi-green-intense-fg ansi-bold">     25</span> sampler<span style="color: rgb(98,98,98)">.</span>stepsampler <span style="color: rgb(98,98,98)">=</span> ultranest<span style="color: rgb(98,98,98)">.</span>stepsampler<span style="color: rgb(98,98,98)">.</span>SliceSampler(
+<span class="ansi-green-intense-fg ansi-bold">     26</span>     nsteps<span style="color: rgb(98,98,98)">=</span>step,
+<span class="ansi-green-intense-fg ansi-bold">     27</span>     generate_direction<span style="color: rgb(98,98,98)">=</span>ultranest<span style="color: rgb(98,98,98)">.</span>stepsampler<span style="color: rgb(98,98,98)">.</span>generate_mixture_random_direction,
+<span class="ansi-green-intense-fg ansi-bold">     28</span>     <span style="color: rgb(95,135,135)"># adaptive_nsteps=False,</span>
+<span class="ansi-green-intense-fg ansi-bold">     29</span>     <span style="color: rgb(95,135,135)"># max_nsteps=400</span>
+<span class="ansi-green-intense-fg ansi-bold">     30</span> )
+<span class="ansi-green-fg">---&gt; 32</span> result <span style="color: rgb(98,98,98)">=</span> sampler<span style="color: rgb(98,98,98)">.</span>run(min_num_live_points<span style="color: rgb(98,98,98)">=</span>live_points,max_ncalls<span style="color: rgb(98,98,98)">=</span> max_calls)
+<span class="ansi-green-intense-fg ansi-bold">     33</span> flat_samples <span style="color: rgb(98,98,98)">=</span> sampler<span style="color: rgb(98,98,98)">.</span>results[<span style="color: rgb(175,0,0)">&#39;</span><span style="color: rgb(175,0,0)">samples</span><span style="color: rgb(175,0,0)">&#39;</span>]
+<span class="ansi-green-intense-fg ansi-bold">     34</span> <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> flat_samples
+
+File <span class="ansi-green-fg">~/miniconda3/envs/Thesis-Project/lib/python3.11/site-packages/ultranest/integrator.py:2459</span>, in <span class="ansi-cyan-fg">ReactiveNestedSampler.run</span><span class="ansi-blue-fg">(self, update_interval_volume_fraction, update_interval_ncall, log_interval, show_status, viz_callback, dlogz, dKL, frac_remain, Lepsilon, min_ess, max_iters, max_ncalls, max_num_improvement_loops, min_num_live_points, cluster_num_live_points, insertion_test_zscore_threshold, insertion_test_window, region_class, widen_before_initial_plateau_num_warn, widen_before_initial_plateau_num_max)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2279</span> <span class="ansi-bold" style="color: rgb(0,135,0)">def</span> <span style="color: rgb(0,0,255)">run</span>(
+<span class="ansi-green-intense-fg ansi-bold">   2280</span>         <span style="color: rgb(0,135,0)">self</span>,
+<span class="ansi-green-intense-fg ansi-bold">   2281</span>         update_interval_volume_fraction<span style="color: rgb(98,98,98)">=</span><span style="color: rgb(98,98,98)">0.8</span>,
+<span class="ansi-green-fg">   (...)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2300</span>         widen_before_initial_plateau_num_max<span style="color: rgb(98,98,98)">=</span><span style="color: rgb(98,98,98)">50000</span>,
+<span class="ansi-green-intense-fg ansi-bold">   2301</span> ):
+<span class="ansi-green-intense-fg ansi-bold">   2302</span> <span style="color: rgb(188,188,188)">    </span><span style="color: rgb(175,0,0)">r</span><span style="color: rgb(175,0,0)">&#34;&#34;&#34;Run until target convergence criteria are fulfilled.</span>
+<span class="ansi-green-intense-fg ansi-bold">   2303</span>
+<span class="ansi-green-intense-fg ansi-bold">   2304</span> <span style="color: rgb(175,0,0)">    Parameters</span>
+<span class="ansi-green-fg">   (...)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2457</span> <span style="color: rgb(175,0,0)">            - converged (bool): whether the run is converged according to the MWW test, at the given threshold</span>
+<span class="ansi-green-intense-fg ansi-bold">   2458</span> <span style="color: rgb(175,0,0)">    &#34;&#34;&#34;</span>
+<span class="ansi-green-fg">-&gt; 2459</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> _result <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>run_iter(
+<span class="ansi-green-intense-fg ansi-bold">   2460</span>         update_interval_volume_fraction<span style="color: rgb(98,98,98)">=</span>update_interval_volume_fraction,
+<span class="ansi-green-intense-fg ansi-bold">   2461</span>         update_interval_ncall<span style="color: rgb(98,98,98)">=</span>update_interval_ncall,
+<span class="ansi-green-intense-fg ansi-bold">   2462</span>         log_interval<span style="color: rgb(98,98,98)">=</span>log_interval,
+<span class="ansi-green-intense-fg ansi-bold">   2463</span>         dlogz<span style="color: rgb(98,98,98)">=</span>dlogz, dKL<span style="color: rgb(98,98,98)">=</span>dKL,
+<span class="ansi-green-intense-fg ansi-bold">   2464</span>         Lepsilon<span style="color: rgb(98,98,98)">=</span>Lepsilon, frac_remain<span style="color: rgb(98,98,98)">=</span>frac_remain,
+<span class="ansi-green-intense-fg ansi-bold">   2465</span>         min_ess<span style="color: rgb(98,98,98)">=</span>min_ess, max_iters<span style="color: rgb(98,98,98)">=</span>max_iters,
+<span class="ansi-green-intense-fg ansi-bold">   2466</span>         max_ncalls<span style="color: rgb(98,98,98)">=</span>max_ncalls, max_num_improvement_loops<span style="color: rgb(98,98,98)">=</span>max_num_improvement_loops,
+<span class="ansi-green-intense-fg ansi-bold">   2467</span>         min_num_live_points<span style="color: rgb(98,98,98)">=</span>min_num_live_points,
+<span class="ansi-green-intense-fg ansi-bold">   2468</span>         cluster_num_live_points<span style="color: rgb(98,98,98)">=</span>cluster_num_live_points,
+<span class="ansi-green-intense-fg ansi-bold">   2469</span>         show_status<span style="color: rgb(98,98,98)">=</span>show_status,
+<span class="ansi-green-intense-fg ansi-bold">   2470</span>         viz_callback<span style="color: rgb(98,98,98)">=</span>viz_callback,
+<span class="ansi-green-intense-fg ansi-bold">   2471</span>         insertion_test_window<span style="color: rgb(98,98,98)">=</span>insertion_test_window,
+<span class="ansi-green-intense-fg ansi-bold">   2472</span>         insertion_test_zscore_threshold<span style="color: rgb(98,98,98)">=</span>insertion_test_zscore_threshold,
+<span class="ansi-green-intense-fg ansi-bold">   2473</span>         region_class<span style="color: rgb(98,98,98)">=</span>region_class,
+<span class="ansi-green-intense-fg ansi-bold">   2474</span>         widen_before_initial_plateau_num_warn<span style="color: rgb(98,98,98)">=</span>widen_before_initial_plateau_num_warn,
+<span class="ansi-green-intense-fg ansi-bold">   2475</span>         widen_before_initial_plateau_num_max<span style="color: rgb(98,98,98)">=</span>widen_before_initial_plateau_num_max,
+<span class="ansi-green-intense-fg ansi-bold">   2476</span>     ):
+<span class="ansi-green-intense-fg ansi-bold">   2477</span>         <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>log:
+<span class="ansi-green-intense-fg ansi-bold">   2478</span>             <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>logger<span style="color: rgb(98,98,98)">.</span>debug(<span style="color: rgb(175,0,0)">&#34;</span><span style="color: rgb(175,0,0)">did a run_iter pass!</span><span style="color: rgb(175,0,0)">&#34;</span>)
+
+File <span class="ansi-green-fg">~/miniconda3/envs/Thesis-Project/lib/python3.11/site-packages/ultranest/integrator.py:2560</span>, in <span class="ansi-cyan-fg">ReactiveNestedSampler.run_iter</span><span class="ansi-blue-fg">(self, update_interval_volume_fraction, update_interval_ncall, log_interval, dlogz, dKL, frac_remain, Lepsilon, min_ess, max_iters, max_ncalls, max_num_improvement_loops, min_num_live_points, cluster_num_live_points, show_status, viz_callback, insertion_test_window, insertion_test_zscore_threshold, region_class, widen_before_initial_plateau_num_warn, widen_before_initial_plateau_num_max)</span>
+<span class="ansi-green-intense-fg ansi-bold">   2557</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> viz_callback <span style="color: rgb(98,98,98)">==</span> <span style="color: rgb(175,0,0)">&#39;</span><span style="color: rgb(175,0,0)">auto</span><span style="color: rgb(175,0,0)">&#39;</span>:
+<span class="ansi-green-intense-fg ansi-bold">   2558</span>     viz_callback <span style="color: rgb(98,98,98)">=</span> get_default_viz_callback()
+<span class="ansi-green-fg">-&gt; 2560</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>_widen_roots_beyond_initial_plateau(
+<span class="ansi-green-intense-fg ansi-bold">   2561</span>     min_num_live_points,
+<span class="ansi-green-intense-fg ansi-bold">   2562</span>     widen_before_initial_plateau_num_warn, widen_before_initial_plateau_num_max)
+<span class="ansi-green-intense-fg ansi-bold">   2564</span> Llo, Lhi <span style="color: rgb(98,98,98)">=</span> <span style="color: rgb(98,98,98)">-</span>np<span style="color: rgb(98,98,98)">.</span>inf, np<span style="color: rgb(98,98,98)">.</span>inf
+<span class="ansi-green-intense-fg ansi-bold">   2565</span> Lmax <span style="color: rgb(98,98,98)">=</span> <span style="color: rgb(98,98,98)">-</span>np<span style="color: rgb(98,98,98)">.</span>inf
+
+File <span class="ansi-green-fg">~/miniconda3/envs/Thesis-Project/lib/python3.11/site-packages/ultranest/integrator.py:1435</span>, in <span class="ansi-cyan-fg">ReactiveNestedSampler._widen_roots_beyond_initial_plateau</span><span class="ansi-blue-fg">(self, nroots, num_warn, num_stop)</span>
+<span class="ansi-green-intense-fg ansi-bold">   1433</span> user_has_been_warned <span style="color: rgb(98,98,98)">=</span> <span class="ansi-bold" style="color: rgb(0,135,0)">False</span>
+<span class="ansi-green-intense-fg ansi-bold">   1434</span> <span class="ansi-bold" style="color: rgb(0,135,0)">while</span> <span class="ansi-bold" style="color: rgb(0,135,0)">True</span>:
+<span class="ansi-green-fg">-&gt; 1435</span>     <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>_widen_roots(nroots_needed)
+<span class="ansi-green-intense-fg ansi-bold">   1436</span>     Ls <span style="color: rgb(98,98,98)">=</span> np<span style="color: rgb(98,98,98)">.</span>array([node<span style="color: rgb(98,98,98)">.</span>value <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> node <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>root<span style="color: rgb(98,98,98)">.</span>children])
+<span class="ansi-green-intense-fg ansi-bold">   1437</span>     Lmin <span style="color: rgb(98,98,98)">=</span> np<span style="color: rgb(98,98,98)">.</span>min(Ls)
+
+File <span class="ansi-green-fg">~/miniconda3/envs/Thesis-Project/lib/python3.11/site-packages/ultranest/integrator.py:1533</span>, in <span class="ansi-cyan-fg">ReactiveNestedSampler._widen_roots</span><span class="ansi-blue-fg">(self, nroots)</span>
+<span class="ansi-green-intense-fg ansi-bold">   1531</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> num_live_points_todo <span style="color: rgb(98,98,98)">&gt;</span> <span style="color: rgb(98,98,98)">0</span>:
+<span class="ansi-green-intense-fg ansi-bold">   1532</span>     active_u <span style="color: rgb(98,98,98)">=</span> np<span style="color: rgb(98,98,98)">.</span>random<span style="color: rgb(98,98,98)">.</span>uniform(size<span style="color: rgb(98,98,98)">=</span>(num_live_points_todo, <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>x_dim))
+<span class="ansi-green-fg">-&gt; 1533</span>     active_v <span style="color: rgb(98,98,98)">=</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>transform(active_u)
+<span class="ansi-green-intense-fg ansi-bold">   1534</span>     active_logl <span style="color: rgb(98,98,98)">=</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>loglike(active_v)
+<span class="ansi-green-intense-fg ansi-bold">   1535</span> <span class="ansi-bold" style="color: rgb(0,135,0)">else</span>:
+
+File <span class="ansi-green-fg">~/miniconda3/envs/Thesis-Project/lib/python3.11/site-packages/ultranest/utils.py:137</span>, in <span class="ansi-cyan-fg">vectorize.&lt;locals&gt;.vectorized</span><span class="ansi-blue-fg">(args)</span>
+<span class="ansi-green-intense-fg ansi-bold">    135</span> <span class="ansi-bold" style="color: rgb(0,135,0)">def</span> <span style="color: rgb(0,0,255)">vectorized</span>(args):
+<span class="ansi-green-intense-fg ansi-bold">    136</span> <span style="color: rgb(188,188,188)">    </span><span style="color: rgb(175,0,0)">&#34;&#34;&#34;Vectorized version of function.&#34;&#34;&#34;</span>
+<span class="ansi-green-fg">--&gt; 137</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> np<span style="color: rgb(98,98,98)">.</span>asarray([function(arg) <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> arg <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> args])
+
+File <span class="ansi-green-fg">~/miniconda3/envs/Thesis-Project/lib/python3.11/site-packages/ultranest/utils.py:137</span>, in <span class="ansi-cyan-fg">&lt;listcomp&gt;</span><span class="ansi-blue-fg">(.0)</span>
+<span class="ansi-green-intense-fg ansi-bold">    135</span> <span class="ansi-bold" style="color: rgb(0,135,0)">def</span> <span style="color: rgb(0,0,255)">vectorized</span>(args):
+<span class="ansi-green-intense-fg ansi-bold">    136</span> <span style="color: rgb(188,188,188)">    </span><span style="color: rgb(175,0,0)">&#34;&#34;&#34;Vectorized version of function.&#34;&#34;&#34;</span>
+<span class="ansi-green-fg">--&gt; 137</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> np<span style="color: rgb(98,98,98)">.</span>asarray([function(arg) <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> arg <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> args])
+
+Cell <span class="ansi-green-fg">In[2], line 15</span>, in <span class="ansi-cyan-fg">prior_transform</span><span class="ansi-blue-fg">(cube)</span>
+<span class="ansi-green-intense-fg ansi-bold">     13</span> density <span style="color: rgb(98,98,98)">=</span> np<span style="color: rgb(98,98,98)">.</span>logspace(<span style="color: rgb(98,98,98)">14.3</span>, <span style="color: rgb(98,98,98)">15.6</span>, <span style="color: rgb(98,98,98)">50</span>)
+<span class="ansi-green-intense-fg ansi-bold">     14</span> <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> <span style="color: rgb(0,135,0)">all</span>(x<span style="color: rgb(98,98,98)">&lt;</span>y <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> x,y <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> <span style="color: rgb(0,135,0)">zip</span>(epsilon[:], epsilon[<span style="color: rgb(98,98,98)">1</span>:])) <span class="ansi-bold" style="color: rgb(175,0,255)">and</span> <span style="color: rgb(0,135,0)">all</span>(x<span style="color: rgb(98,98,98)">&lt;</span>y <span class="ansi-bold" style="color: rgb(0,135,0)">for</span> x, y <span class="ansi-bold" style="color: rgb(175,0,255)">in</span> <span style="color: rgb(0,135,0)">zip</span>(p[:], p[<span style="color: rgb(98,98,98)">1</span>:])):
+<span class="ansi-green-fg">---&gt; 15</span>     MR <span style="color: rgb(98,98,98)">=</span> main<span style="color: rgb(98,98,98)">.</span>OutputMR(<span style="color: rgb(175,0,0)">&#34;</span><span style="color: rgb(175,0,0)">&#34;</span>,epsilon,p)<span style="color: rgb(98,98,98)">.</span>T
+<span class="ansi-green-intense-fg ansi-bold">     17</span> <span class="ansi-bold" style="color: rgb(0,135,0)">else</span>:
+<span class="ansi-green-intense-fg ansi-bold">     18</span>     MR <span style="color: rgb(98,98,98)">=</span> []
+
+File <span class="ansi-green-fg">~/Desktop/HackWeek/CompactOject/TOVsolver/main.py:62</span>, in <span class="ansi-cyan-fg">OutputMR</span><span class="ansi-blue-fg">(input_file, density, pressure, central_density_range)</span>
+<span class="ansi-green-intense-fg ansi-bold">     60</span> <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
+<span class="ansi-green-intense-fg ansi-bold">     61</span>     center_rho <span style="color: rgb(98,98,98)">=</span> central_density_range[i] <span style="color: rgb(98,98,98)">*</span> G <span style="color: rgb(98,98,98)">/</span> c<span style="color: rgb(98,98,98)">*</span><span style="color: rgb(98,98,98)">*</span><span style="color: rgb(98,98,98)">2</span>
+<span class="ansi-green-fg">---&gt; 62</span>     M, R <span style="color: rgb(98,98,98)">=</span> TOV_solver<span style="color: rgb(98,98,98)">.</span>solveTOV(center_rho, Pmin, eos, inveos)
+<span class="ansi-green-intense-fg ansi-bold">     63</span>     Mass<span style="color: rgb(98,98,98)">.</span>append(M)
+<span class="ansi-green-intense-fg ansi-bold">     64</span>     Radius<span style="color: rgb(98,98,98)">.</span>append(R)
+
+File <span class="ansi-green-fg">~/Desktop/HackWeek/CompactOject/TOVsolver/solver_code.py:279</span>, in <span class="ansi-cyan-fg">solveTOV</span><span class="ansi-blue-fg">(center_rho, Pmin, eos, inveos)</span>
+<span class="ansi-green-intense-fg ansi-bold">    276</span> sy<span style="color: rgb(98,98,98)">.</span>set_initial_value(stateTOV, r)<span style="color: rgb(98,98,98)">.</span>set_f_params(inveos)
+<span class="ansi-green-intense-fg ansi-bold">    278</span> <span class="ansi-bold" style="color: rgb(0,135,0)">while</span> sy<span style="color: rgb(98,98,98)">.</span>successful() <span class="ansi-bold" style="color: rgb(175,0,255)">and</span> stateTOV[<span style="color: rgb(98,98,98)">0</span>] <span style="color: rgb(98,98,98)">&gt;</span> Pmin:
+<span class="ansi-green-fg">--&gt; 279</span>     stateTOV <span style="color: rgb(98,98,98)">=</span> sy<span style="color: rgb(98,98,98)">.</span>integrate(sy<span style="color: rgb(98,98,98)">.</span>t <span style="color: rgb(98,98,98)">+</span> dr)
+<span class="ansi-green-intense-fg ansi-bold">    280</span>     dpdr, dmdr <span style="color: rgb(98,98,98)">=</span> TOV(sy<span style="color: rgb(98,98,98)">.</span>t <span style="color: rgb(98,98,98)">+</span> dr, stateTOV, inveos)
+<span class="ansi-green-intense-fg ansi-bold">    281</span>     dr <span style="color: rgb(98,98,98)">=</span> <span style="color: rgb(98,98,98)">0.46</span> <span style="color: rgb(98,98,98)">*</span> (<span style="color: rgb(98,98,98)">1.0</span> <span style="color: rgb(98,98,98)">/</span> stateTOV[<span style="color: rgb(98,98,98)">1</span>] <span style="color: rgb(98,98,98)">*</span> dmdr <span style="color: rgb(98,98,98)">-</span> <span style="color: rgb(98,98,98)">1.0</span> <span style="color: rgb(98,98,98)">/</span> stateTOV[<span style="color: rgb(98,98,98)">0</span>] <span style="color: rgb(98,98,98)">*</span> dpdr) <span style="color: rgb(98,98,98)">*</span><span style="color: rgb(98,98,98)">*</span> (<span style="color: rgb(98,98,98)">-</span><span style="color: rgb(98,98,98)">1.0</span>)
+
+File <span class="ansi-green-fg">~/miniconda3/envs/Thesis-Project/lib/python3.11/site-packages/scipy/integrate/_ode.py:431</span>, in <span class="ansi-cyan-fg">ode.integrate</span><span class="ansi-blue-fg">(self, t, step, relax)</span>
+<span class="ansi-green-intense-fg ansi-bold">    428</span>     mth <span style="color: rgb(98,98,98)">=</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>_integrator<span style="color: rgb(98,98,98)">.</span>run
+<span class="ansi-green-intense-fg ansi-bold">    430</span> <span class="ansi-bold" style="color: rgb(0,135,0)">try</span>:
+<span class="ansi-green-fg">--&gt; 431</span>     <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>_y, <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>t <span style="color: rgb(98,98,98)">=</span> mth(<span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>f, <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>jac <span class="ansi-bold" style="color: rgb(175,0,255)">or</span> (<span class="ansi-bold" style="color: rgb(0,135,0)">lambda</span>: <span class="ansi-bold" style="color: rgb(0,135,0)">None</span>),
+<span class="ansi-green-intense-fg ansi-bold">    432</span>                           <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>_y, <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>t, t,
+<span class="ansi-green-intense-fg ansi-bold">    433</span>                           <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>f_params, <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>jac_params)
+<span class="ansi-green-intense-fg ansi-bold">    434</span> <span class="ansi-bold" style="color: rgb(0,135,0)">except</span> <span class="ansi-bold" style="color: rgb(215,95,95)">SystemError</span> <span class="ansi-bold" style="color: rgb(0,135,0)">as</span> e:
+<span class="ansi-green-intense-fg ansi-bold">    435</span>     <span style="color: rgb(95,135,135)"># f2py issue with tuple returns, see ticket 1187.</span>
+<span class="ansi-green-intense-fg ansi-bold">    436</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">raise</span> <span class="ansi-bold" style="color: rgb(215,95,95)">ValueError</span>(
+<span class="ansi-green-intense-fg ansi-bold">    437</span>         <span style="color: rgb(175,0,0)">&#39;</span><span style="color: rgb(175,0,0)">Function to integrate must not return a tuple.</span><span style="color: rgb(175,0,0)">&#39;</span>
+<span class="ansi-green-intense-fg ansi-bold">    438</span>     ) <span class="ansi-bold" style="color: rgb(0,135,0)">from</span> <span class="ansi-bold" style="color: rgb(0,0,255)">e</span>
+
+File <span class="ansi-green-fg">~/miniconda3/envs/Thesis-Project/lib/python3.11/site-packages/scipy/integrate/_ode.py:1176</span>, in <span class="ansi-cyan-fg">dopri5.run</span><span class="ansi-blue-fg">(self, f, jac, y0, t0, t1, f_params, jac_params)</span>
+<span class="ansi-green-intense-fg ansi-bold">   1175</span> <span class="ansi-bold" style="color: rgb(0,135,0)">def</span> <span style="color: rgb(0,0,255)">run</span>(<span style="color: rgb(0,135,0)">self</span>, f, jac, y0, t0, t1, f_params, jac_params):
+<span class="ansi-green-fg">-&gt; 1176</span>     x, y, iwork, istate <span style="color: rgb(98,98,98)">=</span> <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>runner(<span style="color: rgb(98,98,98)">*</span>((f, t0, y0, t1) <span style="color: rgb(98,98,98)">+</span>
+<span class="ansi-green-intense-fg ansi-bold">   1177</span>                                       <span style="color: rgb(0,135,0)">tuple</span>(<span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>call_args) <span style="color: rgb(98,98,98)">+</span> (f_params,)))
+<span class="ansi-green-intense-fg ansi-bold">   1178</span>     <span style="color: rgb(0,135,0)">self</span><span style="color: rgb(98,98,98)">.</span>istate <span style="color: rgb(98,98,98)">=</span> istate
+<span class="ansi-green-intense-fg ansi-bold">   1179</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">if</span> istate <span style="color: rgb(98,98,98)">&lt;</span> <span style="color: rgb(98,98,98)">0</span>:
+
+File <span class="ansi-green-fg">~/Desktop/HackWeek/CompactOject/TOVsolver/solver_code.py:74</span>, in <span class="ansi-cyan-fg">TOV</span><span class="ansi-blue-fg">(r, y, inveos)</span>
+<span class="ansi-green-intense-fg ansi-bold">     62</span>         adind <span style="color: rgb(98,98,98)">=</span> (
+<span class="ansi-green-intense-fg ansi-bold">     63</span>             ci
+<span class="ansi-green-intense-fg ansi-bold">     64</span>             <span style="color: rgb(98,98,98)">*</span> presgrid[idx <span style="color: rgb(98,98,98)">-</span> <span style="color: rgb(98,98,98)">1</span>]
+<span class="ansi-green-fg">   (...)</span>
+<span class="ansi-green-intense-fg ansi-bold">     69</span>             <span style="color: rgb(98,98,98)">/</span> P
+<span class="ansi-green-intense-fg ansi-bold">     70</span>         )
+<span class="ansi-green-intense-fg ansi-bold">     71</span>     <span class="ansi-bold" style="color: rgb(0,135,0)">return</span> adind
+<span class="ansi-green-fg">---&gt; 74</span> <span class="ansi-bold" style="color: rgb(0,135,0)">def</span> <span style="color: rgb(0,0,255)">TOV</span>(r, y, inveos):
+<span class="ansi-green-intense-fg ansi-bold">     75</span>     pres, m <span style="color: rgb(98,98,98)">=</span> y
+<span class="ansi-green-intense-fg ansi-bold">     77</span>     <span style="color: rgb(95,135,135)"># eps = 10**inveos(np.log10(pres))</span>
+
+<span class="ansi-red-fg">KeyboardInterrupt</span>:
+</pre></div></div>
+</div>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="test_Bayesian_inference_Strangeon_EOS.html" class="btn btn-neutral float-left" title="Bayesian inference analysis notebook for strangeon matter EOS" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="test_Bayesian_inference_SpeedOfSound_EOS.html" class="btn btn-neutral float-right" title="Bayesian inference analysis notebook for Speed of Sound EOS" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Chun Huang, João Cartaxo, Tuhin Malik, Wenli Yuan,Shashwat Sourav, Xuezhi Liu, Tianzhe Zhou, John Groger, Zhiheng Wang, Nicole Osborn, Nathan Whitsett.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

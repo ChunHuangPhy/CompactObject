@@ -1,0 +1,3 @@
+{
+  "path": "../../Emcee_Workflow/emcee_polytrope.ipynb"
+}

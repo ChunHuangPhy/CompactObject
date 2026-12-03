@@ -1,0 +1,3 @@
+{
+  "path": "../../Emcee_Workflow/MIT_Bag_emcee.ipynb"
+}
