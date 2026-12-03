@@ -7,6 +7,11 @@ on:
   release:
   workflow_dispatch:
 
+# A slower build of an older commit must not overwrite the latest documentation.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -80,9 +85,33 @@ jobs:
       - name: Sphinx build
         run: |
           sphinx-build -W docs/source _build
+      - name: Check deployment revision
+        id: revision
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        run: |
+          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$GITHUB_SHA" != "$current_main" ]; then
+            echo "Skipping outdated documentation revision $GITHUB_SHA (main is $current_main)."
+            exit 0
+          fi
+          echo "current=true" >> "$GITHUB_OUTPUT"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          Path("_build/build-info.json").write_text(json.dumps({
+              "commit": os.environ["GITHUB_SHA"],
+              "run_url": (
+                  f'{os.environ["GITHUB_SERVER_URL"]}/'
+                  f'{os.environ["GITHUB_REPOSITORY"]}/actions/runs/'
+                  f'{os.environ["GITHUB_RUN_ID"]}'
+              ),
+          }, indent=2) + "\n")
+          PY
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v3
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        if: ${{ steps.revision.outputs.current == 'true' }}
         with:
           publish_branch: gh-pages
           github_token: ${{ secrets.GITHUB_TOKEN }}
